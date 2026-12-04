@@ -25,6 +25,17 @@ jobs:
             - ~/.npm
 
       - run:
+          name: Start local JSON API
+          command: npm run api
+          background: true
+
+      - run:
+          name: Wait for local JSON API
+          command: |
+            curl --retry 30 --retry-connrefused --retry-delay 1 --max-time 2 \
+              --fail --silent --show-error http://localhost:3001/members > /dev/null
+
+      - run:
           name: Run generate
           command: npm run generate
 

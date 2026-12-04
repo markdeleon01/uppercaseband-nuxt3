@@ -9,38 +9,39 @@
   </div>
 </template>
 
+<script setup lang="ts">
+/* c8 ignore start */
+import axios from 'axios'
+import { useDiscographyStore as useDiscographyStoreForMiddleware } from '@/stores/Discography'
+
+definePageMeta({
+  middleware: async () => {
+    const store = useDiscographyStoreForMiddleware()
+
+    try {
+      if (store.releases.length === 0) {
+        await store.fetchReleases()
+      }
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return navigateTo({ name: '404', params: { resource: 'page' } })
+      }
+
+      return navigateTo({ name: 'NetworkIssue' })
+    }
+  }
+})
+/* c8 ignore stop */
+</script>
+
 <script lang="ts">
 /* c8 ignore start */
 import { useDiscographyStore } from '@/stores/Discography'
 import { mapStores } from 'pinia'
 import DiscographyListing from '@/components/DiscographyListing.vue'
-import type { NavigationGuardNext } from 'vue-router'
-
-function getReleases(next: NavigationGuardNext) {
-  const store = useDiscographyStore() // Option Store:  Discography
-  store
-    .fetchReleases()
-    .then(() => {
-      next()
-    })
-    .catch((error) => {
-      if (error.response && error.response.status == 404) {
-        // redirect to 404 page with name of resource missing
-        next({ name: '404', params: { resource: 'page' } })
-      } else {
-        next({ name: 'NetworkIssue' })
-      }
-    })
-}
 
 export default {
   name: 'Discography',
-  beforeRouteEnter(routeTo, routeFrom, next) {
-    getReleases(next)
-  },
-  beforeRouteUpdate(routeTo, routeFrom, next) {
-    getReleases(next)
-  },
   components: {
     DiscographyListing
   },
