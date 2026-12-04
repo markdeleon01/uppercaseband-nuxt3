@@ -1,16 +1,27 @@
 import { mount } from '@vue/test-utils'
-import { describe, it, expect, vitest } from 'vitest'
+import { nextTick } from 'vue'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { createTestingPinia } from '@pinia/testing'
 import { useDiscographyStore } from '@/stores/Discography'
+import apiClient from '@/utils/apiClient'
+import database from '../db.json'
 import Discography from '../pages/Discography.vue'
 
+afterEach(() => {
+	vi.restoreAllMocks()
+})
+
 describe('Discography.vue', () => {
-	it('ensures the Discography page is rendered containing key sections', () => {
+	it('ensures the Discography page is rendered containing key sections', async () => {
+		vi.spyOn(apiClient, 'get').mockResolvedValue({
+			data: database.discography
+		} as Awaited<ReturnType<typeof apiClient.get>>)
+
 		const wrapper = mount(Discography, {
 			global: {
 				plugins: [
 					createTestingPinia({
-						createSpy: vitest.fn,
+						createSpy: vi.fn,
 						initialState: {
 							discography: {
 								releases: []
@@ -31,16 +42,17 @@ describe('Discography.vue', () => {
 
 		expect(wrapper.findAll('.release-item')).to.have.lengthOf(0)
 
-		store.fetchReleases().then(() => {
-			expect(store.fetchReleases).toHaveBeenCalledTimes(1)
-			expect(store.fetchReleases).toHaveBeenLastCalledWith()
-			expect(store.releases).to.have.lengthOf(6)
+		await store.fetchReleases()
+		await nextTick()
 
-			expect(wrapper.findAll('.release-item')).to.have.lengthOf(6)
-			expect(wrapper.findAll('.release-thumbnail')).to.have.lengthOf(6)
-			expect(wrapper.findAll('.release-title')).to.have.lengthOf(6)
-			expect(wrapper.findAll('.release-date')).to.have.lengthOf(6)
-			expect(wrapper.findAll('.release-url')).to.have.lengthOf(6)
-		})
+		expect(store.fetchReleases).toHaveBeenCalledTimes(1)
+		expect(store.fetchReleases).toHaveBeenLastCalledWith()
+		expect(store.releases).to.have.lengthOf(6)
+
+		expect(wrapper.findAll('.release-item')).to.have.lengthOf(6)
+		expect(wrapper.findAll('.release-thumbnail')).to.have.lengthOf(6)
+		expect(wrapper.findAll('.release-title')).to.have.lengthOf(6)
+		expect(wrapper.findAll('.release-date')).to.have.lengthOf(6)
+		expect(wrapper.findAll('.release-url')).to.have.lengthOf(6)
 	})
 })
