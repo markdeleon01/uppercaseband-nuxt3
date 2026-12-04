@@ -13,8 +13,6 @@
 
 As a matter of interest and passion for JavaScript and music in general, I created a Nuxt3 web application for my band UPPERCASE.
 
-The live site can be found on: [Render](https://uppercaseband-nuxt3.onrender.com/)
-
 
 ## Nuxt Minimal Starter
 
@@ -40,7 +38,13 @@ bun install
 
 ### Development Server
 
-Start the development server on `http://localhost:3000`:
+Start the JSON Server backend in a separate terminal. It serves the data in `db.json` at `http://localhost:3001`:
+
+```bash
+npm run api
+```
+
+Then start the Nuxt development server on `http://localhost:3000` in another terminal:
 
 ```bash
 # npm

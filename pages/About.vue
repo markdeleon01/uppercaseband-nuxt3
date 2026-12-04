@@ -45,39 +45,38 @@
 	</div>
 </template>
 
+<script setup lang="ts">
+/* c8 ignore start */
+import axios from 'axios'
+import { useMembersStore as useMembersStoreForMiddleware } from '@/stores/Members'
+
+definePageMeta({
+  middleware: async () => {
+    const store = useMembersStoreForMiddleware()
+
+    try {
+      if (store.members.length === 0) {
+        await store.fetchMembers()
+      }
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return navigateTo({ name: '404', params: { resource: 'page' } })
+      }
+
+      return navigateTo({ name: 'NetworkIssue' })
+    }
+  }
+})
+/* c8 ignore stop */
+</script>
+
 <script lang="ts">
 /* c8 ignore start */
 import { useMembersStore } from '@/stores/Members'
 import { mapStores } from 'pinia' //get access to the whole store with mapStores()
-import type { NavigationGuardNext } from 'vue-router'
-
-function getMembers(next: NavigationGuardNext) {
-  const store = useMembersStore() // Option Store:  Members
-
-  //Once the store is instantiated, you can access any property defined in state, getters, and actions directly on the store.
-  store
-    .fetchMembers() // call the store action
-    .then(() => {
-      next()
-    })
-    .catch((error) => {
-      if (error.response && error.response.status == 404) {
-        // redirect to 404 page with name of resource missing
-        next({ name: '404', params: { resource: 'page' } })
-      } else {
-        next({ name: 'NetworkIssue' })
-      }
-    })
-}
 
 export default {
   name: 'About',
-  beforeRouteEnter(routeTo, routeFrom, next) {
-    getMembers(next)
-  },
-  beforeRouteUpdate(routeTo, routeFrom, next) {
-    getMembers(next)
-  },
   computed: {
     // note we are not passing an array, just one store after the other
     ...mapStores(useMembersStore)

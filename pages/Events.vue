@@ -9,38 +9,39 @@
   </div>
 </template>
 
+<script setup lang="ts">
+/* c8 ignore start */
+import axios from 'axios'
+import { useEventsStore as useEventsStoreForMiddleware } from '@/stores/Events'
+
+definePageMeta({
+  middleware: async () => {
+    const store = useEventsStoreForMiddleware()
+
+    try {
+      if (store.events.length === 0) {
+        await store.fetchEvents()
+      }
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return navigateTo({ name: '404', params: { resource: 'page' } })
+      }
+
+      return navigateTo({ name: 'NetworkIssue' })
+    }
+  }
+})
+/* c8 ignore stop */
+</script>
+
 <script lang="ts">
 /* c8 ignore start */
 import { useEventsStore } from '@/stores/Events'
 import { mapStores } from 'pinia'
 import EventListing from '../components/EventListing.vue'
-import type { NavigationGuardNext } from 'vue-router'
-
-function getEvents(next: NavigationGuardNext) {
-  const store = useEventsStore() // Option Store:  Events
-  store
-    .fetchEvents()
-    .then(() => {
-      next()
-    })
-    .catch((error) => {
-      if (error.response && error.response.status == 404) {
-        // redirect to 404 page with name of resource missing
-        next({ name: '404', params: { resource: 'page' } })
-      } else {
-        next({ name: 'NetworkIssue' })
-      }
-    })
-}
 
 export default {
   name: 'Events',
-  beforeRouteEnter(routeTo, routeFrom, next) {
-    getEvents(next)
-  },
-  beforeRouteUpdate(routeTo, routeFrom, next) {
-    getEvents(next)
-  },
   components: {
     EventListing
   },
