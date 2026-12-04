@@ -9,7 +9,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "install:xvfb": "sudo apt-get update && sudo apt-get install libgtk2.0-0 && sudo apt-get install libgtk-3-0 && sudo apt-get install libgbm-dev && sudo apt-get install libnotify-dev && sudo apt-get install libnss3 && sudo apt-get install libxss1 && sudo apt-get install libasound2 && sudo apt-get install libxtst6 && sudo apt-get install xauth && sudo apt-get install xvfb",
+    "install:xvfb": "sudo apt-get update && sudo apt-get install libgtk2.0-0 && sudo apt-get install libgtk-3-0 && sudo apt-get install libgbm-dev && sudo apt-get install libnotify-dev && sudo apt-get install libnss3 && sudo apt-get install libxss1 && sudo apt-get install libasound2t64 && sudo apt-get install libxtst6 && sudo apt-get install xauth && sudo apt-get install xvfb",
     "make-badges": "npx istanbul-badges-readme",
     "make-badges:ci": "npm run make-badges -- --ci",
     "test": "vitest --run --passWithNoTests",
